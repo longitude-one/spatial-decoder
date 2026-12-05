@@ -39,13 +39,17 @@ Read the [official documentation](https://www.longitude-one.fr/spatial-decoder/v
 
 See the [decoding guide](docs/decoding.md) for EWKT, EWKB, WKB geometries, curves, dimensions and unsupported types.
 
+- [Decode WKB in PHP](https://github.com/longitude-one/spatial-docs/blob/main/docs/spatial-decoder/v1/wkb-decoding.md)
+- [Migrate from wkb-parser](https://github.com/longitude-one/wkb-parser/blob/main/MIGRATION.md)
+
 ## Input formats
 
 Built-in strategies decode WKT and EWKT, plus XY, XYZ, XYM and XYZM Points, LineStrings
 and Polygons, MultiPoint, MultiLineString, MultiPolygon, CircularString, CompoundCurve, Triangle and nested GeometryCollection
 in raw WKB (both byte orders), including EMPTY geometries. PolyhedralSurface supports XYZ and XYZM only.
-Other WKB geometry types are not yet supported. EWKB supports the same types and dimensions, with optional SRIDs at every geometry header;
-see [EWKB decoding](docs/decoding.md#ewkb-decoding) for its limits. MySQL internal binary is not supported.
+Other WKB geometry types are not yet supported. EWKB supports the same types and dimensions, with optional SRIDs at every geometry header.
+See [EWKB decoding](docs/decoding.md#ewkb-decoding) for its limits.
+Use `MySQLDecoderStrategy` for supported MySQL internal binary values. See [MySQL spatial columns](docs/decoding.md#mysql-spatial-columns).
 
 ## Decoding and geometric validation
 
