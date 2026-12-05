@@ -6,9 +6,9 @@ The strategy configuration contract is independent of input and execution interf
 The resolver is not retained. Override `configureOptions()` to declare defaults, allowed types, allowed values and normalizers.
 Unknown or invalid options fail at construction with Symfony OptionsResolver exceptions.
 
-## Configure WKT, EWKT, WKB and EWKB output
+## Configure the built-in strategies
 
-All four strategies accept the same options at construction:
+The built-in strategies accept the following options at construction.
 
 | Option | Default | Accepted values |
 | --- | --- | --- |
@@ -35,7 +35,10 @@ WKT, WKB and unprefixed EWKT retain SRID 0. EWKT prefixes still apply to the com
 Configuration is local to each strategy and never changes the shared spatial factory mode.
 
 Strings such as `'Geography'`, numeric mutable flags and unknown options are rejected at construction.
-Use the enum case and a boolean. No `srid` option is defined on these built-in strategies.
+Use the enum case and a boolean.
+
+`GeoJsonDecoderStrategy` also accepts the boolean option `assign_srid`.
+See [GeoJSON decoding](decoding.md#geojson-decoding) for its effect on spatial reference metadata.
 
 ## Custom decoding without inheritance
 

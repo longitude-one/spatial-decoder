@@ -49,18 +49,18 @@ and Polygons, MultiPoint, MultiLineString, MultiPolygon, CircularString, Compoun
 in raw WKB (both byte orders), including EMPTY geometries. PolyhedralSurface supports XYZ and XYZM only.
 Other WKB geometry types are not yet supported. EWKB supports the same types and dimensions, with optional SRIDs at every geometry header.
 See [EWKB decoding](docs/decoding.md#ewkb-decoding) for its limits.
+Use `GeoJsonDecoderStrategy` for JSON strings containing the seven RFC 7946 geometry types in XY or XYZ. See [GeoJSON decoding](docs/decoding.md#geojson-decoding).
 Use `MySQLDecoderStrategy` for supported MySQL internal binary values. See [MySQL spatial columns](docs/decoding.md#mysql-spatial-columns).
 
 ## Decoding and geometric validation
 
-By default, WKT, EWKT, WKB and EWKB produce immutable Geometry objects, including collection members,
+By default, built-in strategies produce immutable Geometry objects, including collection members,
 independently of the shared factory's mutable/immutable mode.
 See [Strategy configuration](docs/strategy-configuration.md) to select Geography or mutable output.
 
 The decoder checks syntax, numeric ordinates, dimensions and supported types.
-It preserves geometrically invalid structures such as unclosed polygon rings;
-decoding success does not establish geometric validity. Malformed representations
-still raise an exception. See the [validation boundary](docs/decoding.md#decoding-and-geometric-validation).
+Each format has its own structural requirements. Use geometric validation when
+your application needs to verify the decoded geometry. See the [validation boundary](docs/decoding.md#decoding-and-geometric-validation).
 
 ## Contributing
 

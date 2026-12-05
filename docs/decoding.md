@@ -1,6 +1,6 @@
 # Decoding spatial data
 
-Turn WKT or EWKT text, or WKB, EWKB and MySQL binary data, into spatial objects. The default output is immutable Geometry.
+Turn WKT, EWKT or GeoJSON text, or WKB, EWKB and MySQL binary data, into spatial objects. The default output is immutable Geometry.
 The text formats describe points, lines, polygons and collections using readable coordinates.
 See [the README](../README.md) for installation.
 
@@ -302,8 +302,9 @@ Standard WKT does not decode these two types.
 ## Decoding and geometric validation
 
 Successful decoding means the representation could be read and constructed, not that its geometry is valid.
-An unclosed polygon ring, too few line points or disconnected curve parts can still
-produce an object. The decoder preserves them without repair.
+The WKT and EWKT strategies can preserve unclosed polygon rings, short lines and
+disconnected curve parts without repair. GeoJSON requires closed rings and minimum
+position counts under RFC 7946.
 
 Validate the result explicitly with spatial-validator when your application needs
 geometric validity. Syntax errors, nonnumeric coordinates and incompatible dimensions
@@ -497,3 +498,51 @@ order. A zero SRID decodes as zero.
 
 For `SELECT ST_AsBinary(location)`, use `WkbDecoderStrategy`. That SQL
 expression returns WKB without the column's SRID prefix.
+
+## GeoJSON decoding
+
+Pass a JSON string containing one Point, MultiPoint, LineString, MultiLineString,
+Polygon, MultiPolygon or GeometryCollection.
+
+```php
+use LongitudeOne\SpatialDecoder\Decoder;
+use LongitudeOne\SpatialDecoder\Strategy\GeoJsonDecoderStrategy;
+
+$decoder = new Decoder(new GeoJsonDecoderStrategy());
+$point = $decoder->decode('{"type":"Point","coordinates":[2.35,48.86,35]}');
+
+// $point->toArray() === [2.35, 48.86, 35]
+// $point->getSrid() === 4326
+```
+
+Positions retain longitude, latitude and optional altitude in their input order.
+Each `coordinates` array uses a single layout, XY or XYZ. Polygon rings and holes
+retain their order and winding.
+
+LongitudeOne requires a single coordinate dimension throughout a GeometryCollection,
+including nested members. The collection can contain different geometry types.
+Mixed XY and XYZ positions raise `InvalidArgumentException` in both mutable and
+immutable mode. This is a LongitudeOne restriction. [RFC 7946 sections 3.1.1 and 3.1.8](https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.1).
+
+An empty `coordinates` array produces an EMPTY object of its declared geometry
+type. Use `"geometries":[]` for an empty GeometryCollection. EMPTY members inherit
+the layout inferred from the collection's populated members, regardless of order
+or nesting. A standalone EMPTY geometry or a collection with no positions uses XY.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `assign_srid` | `true` | Assign SRID `4326` throughout the geometry. Set `false` for SRID `0`. |
+| `mode` | `SpatialModelEnum::GEOMETRY` | Select Geometry or Geography for the complete result. |
+| `mutable` | `false` | Set `true` to return mutable objects throughout the result. |
+
+GeoJSON uses WGS 84 with longitude first, as defined by OGC CRS84. LongitudeOne
+uses the numeric SRID `4326` as metadata for these coordinates. Both
+`assign_srid` settings preserve the input axis order and values. The strategy
+ignores optional bounding boxes and foreign members, including legacy `crs`.
+See [RFC 7946 sections 3.1, 4 and 6.1](https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1).
+
+Malformed JSON, unsupported documents such as Feature or FeatureCollection,
+invalid nesting, nonnumeric or nonfinite ordinates and unsupported dimensions
+raise `LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException`.
+Lines require at least two positions. Polygon rings require at least four
+positions and matching first and last positions.
