@@ -52,6 +52,10 @@ final readonly class GeoJsonGeometryDecoder
             throw new InvalidArgumentException('GeoJSON geometries cannot contain Feature or FeatureCollection members.');
         }
         if ('GeometryCollection' === $type) {
+            if (property_exists($geometry, 'coordinates')) {
+                throw new InvalidArgumentException('A GeoJSON GeometryCollection cannot contain a coordinates member.');
+            }
+
             return $this->decodeCollection($geometry->geometries ?? null);
         }
 

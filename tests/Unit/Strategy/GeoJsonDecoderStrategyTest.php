@@ -75,7 +75,11 @@ final class GeoJsonDecoderStrategyTest extends TestCase
         yield 'open ring' => ['{"type":"Polygon","coordinates":[[[0,0],[1,1],[0,2],[0,3]]]}'];
         yield 'empty ring' => ['{"type":"Polygon","coordinates":[[]]}'];
         yield 'empty inline point' => ['{"type":"MultiPoint","coordinates":[[]]}'];
-        yield 'missing geometries' => ['{"type":"GeometryCollection","coordinates":[]}'];
+        yield 'missing geometries' => ['{"type":"GeometryCollection"}'];
+        yield 'coordinates on empty GeometryCollection' => ['{"type":"GeometryCollection","geometries":[],"coordinates":[10,20]}'];
+        yield 'null coordinates on nested GeometryCollection' => [
+            '{"type":"GeometryCollection","geometries":[{"type":"GeometryCollection","geometries":[],"coordinates":null}]}',
+        ];
         yield 'object geometries' => ['{"type":"GeometryCollection","geometries":{}}'];
         yield 'invalid geometry member' => ['{"type":"GeometryCollection","geometries":[null]}'];
         yield 'nested Feature' => ['{"type":"GeometryCollection","geometries":[{"type":"Feature","geometry":null,"properties":null}]}'];
