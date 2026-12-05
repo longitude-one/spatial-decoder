@@ -18,13 +18,13 @@ use LongitudeOne\Core\Enum\GeometryTypeEnum;
 use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Decoder;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
+use LongitudeOne\SpatialDecoder\Strategy\GeoJson\GeoJsonCollectionDimensionReader;
 use LongitudeOne\SpatialDecoder\Strategy\GeoJson\GeoJsonGeometryDecoder;
 use LongitudeOne\SpatialDecoder\Strategy\GeoJsonDecoderStrategy;
 use LongitudeOne\SpatialTypes\Interfaces\CollectionInterface;
 use LongitudeOne\SpatialTypes\Interfaces\MutableSpatialInterface;
 use LongitudeOne\SpatialTypes\Interfaces\PolygonInterface;
 use LongitudeOne\SpatialTypes\Interfaces\SpatialInterface;
-use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\PointImmutable as Point;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +33,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 /** RFC 7946 geometry documents decoded through the public façade. */
 #[CoversClass(GeoJsonDecoderStrategy::class)]
 #[CoversClass(GeoJsonGeometryDecoder::class)]
+#[CoversClass(GeoJsonCollectionDimensionReader::class)]
 final class GeoJsonDecoderStrategyTest extends TestCase
 {
     /** @return iterable<string, array{string, GeometryTypeEnum}> */
@@ -88,6 +89,23 @@ final class GeoJsonDecoderStrategyTest extends TestCase
         yield 'Feature member on geometry' => ['{"type":"Point","coordinates":[1,2],"properties":null}'];
     }
 
+    /** @return iterable<string, array{string, bool}> */
+    public static function mixedCollectionDimensions(): iterable
+    {
+        $flat = '{"type":"GeometryCollection","geometries":[{"type":"Point","coordinates":[10,20]},{"type":"Point","coordinates":[30,40,50]}]}';
+        $nested = <<<'JSON'
+            {"type":"GeometryCollection","geometries":[
+                {"type":"Point","coordinates":[100,1,2]},
+                {"type":"GeometryCollection","geometries":[{"type":"Point","coordinates":[101,2]}]}
+            ]}
+            JSON;
+
+        yield 'flat immutable' => [$flat, false];
+        yield 'flat mutable' => [$flat, true];
+        yield 'nested immutable' => [$nested, false];
+        yield 'nested mutable' => [$nested, true];
+    }
+
     /** @return iterable<string, array{array<string, mixed>, int, SpatialModelEnum, bool}> */
     public static function outputOptions(): iterable
     {
@@ -122,6 +140,70 @@ final class GeoJsonDecoderStrategyTest extends TestCase
     }
 
     /**
+     * A populated nested member supplies the layout for EMPTY siblings before and after it.
+     *
+     * @param array            $options strategy configuration
+     * @param int              $srid    expected SRID
+     * @param SpatialModelEnum $family  expected spatial family
+     * @param bool             $mutable expected mutability
+     *
+     * @phpstan-param array<string, mixed> $options
+     */
+    #[DataProvider('outputOptions')]
+    public function testEmptyMembersInheritXyzLayout(array $options, int $srid, SpatialModelEnum $family, bool $mutable): void
+    {
+        $document = <<<'JSON'
+            {"type":"GeometryCollection","geometries":[
+                {"type":"Point","coordinates":[]},
+                {"type":"GeometryCollection","geometries":[
+                    {"type":"LineString","coordinates":[]},
+                    {"type":"Point","coordinates":[100,1,2]}
+                ]},
+                {"type":"LineString","coordinates":[[101,2,3],[102,3,4]]},
+                {"type":"GeometryCollection","geometries":[]}
+            ]}
+            JSON;
+        $collection = new Decoder(new GeoJsonDecoderStrategy($options))->decode($document);
+
+        self::assertInstanceOf(CollectionInterface::class, $collection);
+        self::assertCount(4, $collection->getElements());
+        [$emptyPoint, $nested, $line, $emptyCollection] = array_values($collection->getElements());
+        self::assertInstanceOf(CollectionInterface::class, $nested);
+        self::assertCount(2, $nested->getElements());
+        [$emptyLine, $point] = array_values($nested->getElements());
+        self::assertSame(GeometryTypeEnum::POINT, $emptyPoint->getType());
+        self::assertSame(GeometryTypeEnum::LINESTRING, $emptyLine->getType());
+        self::assertSame([], $emptyCollection->toArray());
+        self::assertSame([[], [[], [100, 1, 2]], [[101, 2, 3], [102, 3, 4]], []], $collection->toArray());
+        foreach ([$collection, $emptyPoint, $nested, $line, $emptyCollection, $emptyLine, $point] as $spatial) {
+            self::assertSame(CoordinateDimensionEnum::XYZ, $spatial->getDimension());
+            $this->assertOutput($spatial, $srid, $family, $mutable);
+        }
+    }
+
+    /** Use XY for a collection tree with no positions from which to infer a layout. */
+    public function testEntirelyEmptyCollectionDefaultsToXy(): void
+    {
+        $document = <<<'JSON'
+            {"type":"GeometryCollection","geometries":[
+                {"type":"Point","coordinates":[]},
+                {"type":"GeometryCollection","geometries":[{"type":"LineString","coordinates":[]}]}
+            ]}
+            JSON;
+
+        $collection = new Decoder(new GeoJsonDecoderStrategy(['mutable' => true]))->decode($document);
+
+        self::assertInstanceOf(CollectionInterface::class, $collection);
+        self::assertSame(CoordinateDimensionEnum::XY, $collection->getDimension());
+        self::assertCount(2, $collection->getElements());
+        [$emptyPoint, $nested] = array_values($collection->getElements());
+        self::assertSame(CoordinateDimensionEnum::XY, $emptyPoint->getDimension());
+        self::assertInstanceOf(CollectionInterface::class, $nested);
+        self::assertSame(CoordinateDimensionEnum::XY, $nested->getDimension());
+        self::assertSame([[], [[]]], $collection->toArray());
+    }
+
+    /**
      * Reject documents outside the geometry profile through the public façade.
      *
      * @param string $document malformed or unsupported GeoJSON
@@ -138,33 +220,6 @@ final class GeoJsonDecoderStrategyTest extends TestCase
     {
         $this->expectException(InvalidOptionsException::class);
         new GeoJsonDecoderStrategy(['assign_srid' => 0]);
-    }
-
-    /** Preserve the dimensions of each member in nested heterogeneous collections. */
-    public function testMixedCollectionDimensions(): void
-    {
-        $document = <<<'JSON'
-            {"type":"GeometryCollection","geometries":[
-                {"type":"Point","coordinates":[100,1]},
-                {"type":"GeometryCollection","geometries":[{"type":"Point","coordinates":[101,2,3]}]},
-                {"type":"Point","coordinates":[]}
-            ]}
-            JSON;
-
-        $spatial = new Decoder(new GeoJsonDecoderStrategy())->decode($document);
-
-        self::assertInstanceOf(CollectionInterface::class, $spatial);
-        self::assertSame(CoordinateDimensionEnum::XYZ, $spatial->getDimension());
-        [$point, $nested, $empty] = array_values($spatial->getElements());
-        self::assertEquals(new Point(100, 1, 4326), $point);
-        self::assertInstanceOf(CollectionInterface::class, $nested);
-        self::assertSame(CoordinateDimensionEnum::XYZ, $nested->getDimension());
-        self::assertCount(1, $nested->getElements());
-        [$nestedPoint] = array_values($nested->getElements());
-        self::assertSame(CoordinateDimensionEnum::XYZ, $nestedPoint->getDimension());
-        self::assertSame([101, 2, 3], $nestedPoint->toArray());
-        self::assertSame(4326, $nestedPoint->getSrid());
-        self::assertEquals(new Point(null, null, 4326), $empty);
     }
 
     /**
@@ -206,6 +261,19 @@ final class GeoJsonDecoderStrategyTest extends TestCase
                 $this->assertOutput($point, $srid, $family, $mutable);
             }
         }
+    }
+
+    /**
+     * Reject explicit XY and XYZ members consistently, even across collection levels.
+     *
+     * @param string $document GeoJSON collection with mixed dimensions
+     * @param bool   $mutable  requested mutability
+     */
+    #[DataProvider('mixedCollectionDimensions')]
+    public function testRejectMixedCollectionDimensions(string $document, bool $mutable): void
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('GeoJSON GeometryCollection members must use the same coordinate dimension.'));
+        new Decoder(new GeoJsonDecoderStrategy(['mutable' => $mutable]))->decode($document);
     }
 
     /**

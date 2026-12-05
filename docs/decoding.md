@@ -516,12 +516,18 @@ $point = $decoder->decode('{"type":"Point","coordinates":[2.35,48.86,35]}');
 ```
 
 Positions retain longitude, latitude and optional altitude in their input order.
-Each `coordinates` array uses a single layout, XY or XYZ. GeometryCollection
-members keep their own dimensions, and the collection uses XYZ if any member
-has Z. Polygon rings and holes retain their order and winding.
+Each `coordinates` array uses a single layout, XY or XYZ. Polygon rings and holes
+retain their order and winding.
+
+LongitudeOne requires a single coordinate dimension throughout a GeometryCollection,
+including nested members. The collection can contain different geometry types.
+Mixed XY and XYZ positions raise `InvalidArgumentException` in both mutable and
+immutable mode. This is a LongitudeOne restriction. [RFC 7946 sections 3.1.1 and 3.1.8](https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.1).
 
 An empty `coordinates` array produces an EMPTY object of its declared geometry
-type in XY. Use `"geometries":[]` for an empty GeometryCollection.
+type. Use `"geometries":[]` for an empty GeometryCollection. EMPTY members inherit
+the layout inferred from the collection's populated members, regardless of order
+or nesting. A standalone EMPTY geometry or a collection with no positions uses XY.
 
 | Option | Default | Effect |
 | --- | --- | --- |

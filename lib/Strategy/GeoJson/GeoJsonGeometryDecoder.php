@@ -41,6 +41,72 @@ final readonly class GeoJsonGeometryDecoder
     /** @param mixed $geometry a JSON value expected to be a geometry object */
     public function decode(mixed $geometry): SpatialInterface
     {
+        return $this->decodeGeometry($geometry);
+    }
+
+    /**
+     * Resolve the shared layout before building members, including members without positions.
+     *
+     * @param mixed                        $geometries      JSON array of geometry objects
+     * @param CoordinateDimensionEnum|null $parentDimension enclosing collection layout if available
+     */
+    private function decodeCollection(mixed $geometries, ?CoordinateDimensionEnum $parentDimension): SpatialInterface
+    {
+        if (!\is_array($geometries)) {
+            throw new InvalidArgumentException('A GeoJSON GeometryCollection requires a geometries array.');
+        }
+
+        $dimension = $parentDimension ?? GeoJsonCollectionDimensionReader::infer($geometries) ?? CoordinateDimensionEnum::XY;
+        $members = [];
+        foreach ($geometries as $geometry) {
+            $member = $this->decodeGeometry($geometry, $dimension);
+            if ($dimension !== $member->getDimension()) {
+                throw new InvalidArgumentException('GeoJSON GeometryCollection members must use the same coordinate dimension.');
+            }
+            $members[] = $member;
+        }
+
+        return $this->builder->dimension($dimension)->createCollection($members);
+    }
+
+    /**
+     * Validate the coordinate shape before constructing any spatial objects from it.
+     *
+     * @param string                  $type           GeoJSON geometry type
+     * @param mixed                   $coordinates    JSON coordinates member
+     * @param CoordinateDimensionEnum $emptyDimension layout used when positions are absent
+     */
+    private function decodeCoordinates(string $type, mixed $coordinates, CoordinateDimensionEnum $emptyDimension): SpatialInterface
+    {
+        if (!\is_array($coordinates)) {
+            throw new InvalidArgumentException('A GeoJSON geometry requires a coordinates array.');
+        }
+        if ('Point' === $type) {
+            return $this->decodePoint($coordinates, $emptyDimension);
+        }
+        if (!isset(self::COORDINATE_MINIMUM_SIZES[$type])) {
+            throw new InvalidArgumentException('Unsupported GeoJSON geometry type.');
+        }
+        $dimension = [] === $coordinates ? $emptyDimension : $this->readDimension($coordinates, self::COORDINATE_MINIMUM_SIZES[$type]);
+        $builder = $this->builder->dimension($dimension);
+
+        return match ($type) {
+            'MultiPoint' => $builder->createMultiPoint($coordinates),
+            'LineString' => $builder->createLineString($coordinates),
+            'MultiLineString' => $builder->createMultiLineString($coordinates),
+            'Polygon' => $builder->createPolygon($coordinates),
+            'MultiPolygon' => $builder->createMultiPolygon($coordinates),
+        };
+    }
+
+    /**
+     * Decode a geometry with its enclosing layout available for EMPTY values.
+     *
+     * @param mixed                        $geometry        JSON value expected to be a geometry object
+     * @param CoordinateDimensionEnum|null $parentDimension enclosing collection layout if available
+     */
+    private function decodeGeometry(mixed $geometry, ?CoordinateDimensionEnum $parentDimension = null): SpatialInterface
+    {
         if (!$geometry instanceof \stdClass || !\is_string($geometry->type ?? null)) {
             throw new InvalidArgumentException('GeoJSON geometries must be objects with a string type.');
         }
@@ -56,72 +122,24 @@ final readonly class GeoJsonGeometryDecoder
                 throw new InvalidArgumentException('A GeoJSON GeometryCollection cannot contain a coordinates member.');
             }
 
-            return $this->decodeCollection($geometry->geometries ?? null);
+            return $this->decodeCollection($geometry->geometries ?? null, $parentDimension);
         }
 
-        return $this->decodeCoordinates($type, $geometry->coordinates ?? null);
-    }
-
-    /** @param mixed $geometries JSON array of geometry objects */
-    private function decodeCollection(mixed $geometries): SpatialInterface
-    {
-        if (!\is_array($geometries)) {
-            throw new InvalidArgumentException('A GeoJSON GeometryCollection requires a geometries array.');
-        }
-
-        $members = [];
-        $dimension = CoordinateDimensionEnum::XY;
-        foreach ($geometries as $geometry) {
-            $member = $this->decode($geometry);
-            $members[] = $member;
-            if ($member->hasZ()) {
-                $dimension = CoordinateDimensionEnum::XYZ;
-            }
-        }
-
-        return $this->builder->dimension($dimension)->createCollection($members);
+        return $this->decodeCoordinates($type, $geometry->coordinates ?? null, $parentDimension ?? CoordinateDimensionEnum::XY);
     }
 
     /**
-     * Validate the coordinate shape before constructing any spatial objects from it.
+     * Construct an EMPTY point in context or preserve the populated point's layout.
      *
-     * @param string $type        GeoJSON geometry type
-     * @param mixed  $coordinates JSON coordinates member
-     */
-    private function decodeCoordinates(string $type, mixed $coordinates): SpatialInterface
-    {
-        if (!\is_array($coordinates)) {
-            throw new InvalidArgumentException('A GeoJSON geometry requires a coordinates array.');
-        }
-        if ('Point' === $type) {
-            return $this->decodePoint($coordinates);
-        }
-        if (!isset(self::COORDINATE_MINIMUM_SIZES[$type])) {
-            throw new InvalidArgumentException('Unsupported GeoJSON geometry type.');
-        }
-        $dimension = [] === $coordinates ? CoordinateDimensionEnum::XY : $this->readDimension($coordinates, self::COORDINATE_MINIMUM_SIZES[$type]);
-        $builder = $this->builder->dimension($dimension);
-
-        return match ($type) {
-            'MultiPoint' => $builder->createMultiPoint($coordinates),
-            'LineString' => $builder->createLineString($coordinates),
-            'MultiLineString' => $builder->createMultiLineString($coordinates),
-            'Polygon' => $builder->createPolygon($coordinates),
-            'MultiPolygon' => $builder->createMultiPolygon($coordinates),
-        };
-    }
-
-    /**
-     * Construct an EMPTY XY point or preserve every ordinate of a populated point.
-     *
-     * @param array $coordinates JSON coordinates member
+     * @param array                   $coordinates    JSON coordinates member
+     * @param CoordinateDimensionEnum $emptyDimension layout used when positions are absent
      *
      * @phpstan-param array<mixed> $coordinates
      */
-    private function decodePoint(array $coordinates): PointInterface
+    private function decodePoint(array $coordinates, CoordinateDimensionEnum $emptyDimension): PointInterface
     {
         if ([] === $coordinates) {
-            return $this->builder->dimension(CoordinateDimensionEnum::XY)->point();
+            return $this->builder->dimension($emptyDimension)->point();
         }
 
         $ordinates = $this->readPosition($coordinates);
