@@ -52,6 +52,22 @@ See [EWKB decoding](docs/decoding.md#ewkb-decoding) for its limits.
 Use `GeoJsonDecoderStrategy` for JSON strings containing the seven RFC 7946 geometry types in XY or XYZ. See [GeoJSON decoding](docs/decoding.md#geojson-decoding).
 Use `MySQLDecoderStrategy` for supported MySQL internal binary values. See [MySQL spatial columns](docs/decoding.md#mysql-spatial-columns).
 
+### MariaDB spatial columns
+
+Select the raw column with `SELECT location FROM places WHERE id = 1` and
+pass the returned binary string to `MariaDbDecoderStrategy`.
+
+```php
+use LongitudeOne\SpatialDecoder\Decoder;
+use LongitudeOne\SpatialDecoder\Strategy\MariaDbDecoderStrategy;
+
+$geometry = (new Decoder(new MariaDbDecoderStrategy()))->decode($row['location']);
+$srid = $geometry->getSrid();
+```
+
+Use `WkbDecoderStrategy` if the query selects `ST_AsWKB(location)` or
+`ST_AsBinary(location)`. See [MariaDB spatial columns](docs/decoding.md#mariadb-spatial-columns).
+
 ## Decoding and geometric validation
 
 By default, built-in strategies produce immutable Geometry objects, including collection members,

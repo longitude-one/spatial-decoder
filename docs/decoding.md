@@ -1,6 +1,7 @@
 # Decoding spatial data
 
-Turn WKT, EWKT or GeoJSON text, or WKB, EWKB and MySQL binary data, into spatial objects. The default output is immutable Geometry.
+Turn WKT, EWKT or GeoJSON text, or WKB, EWKB, MySQL and MariaDB binary data,
+into spatial objects. The default output is immutable Geometry.
 The text formats describe points, lines, polygons and collections using readable coordinates.
 See [the README](../README.md) for installation.
 
@@ -498,6 +499,30 @@ order. A zero SRID decodes as zero.
 
 For `SELECT ST_AsBinary(location)`, use `WkbDecoderStrategy`. That SQL
 expression returns WKB without the column's SRID prefix.
+
+## MariaDB spatial columns
+
+With an existing PDO connection and a row with a non-null `location`, select
+the spatial column directly to read its internal binary value.
+
+```php
+use LongitudeOne\SpatialDecoder\Decoder;
+use LongitudeOne\SpatialDecoder\Strategy\MariaDbDecoderStrategy;
+
+$raw = $pdo->query('SELECT location FROM places WHERE id = 1')->fetchColumn();
+$geometry = (new Decoder(new MariaDbDecoderStrategy()))->decode($raw);
+$srid = $geometry->getSrid();
+```
+
+The four-byte little-endian prefix supplies the SRID, including zero.
+`MariaDbDecoderStrategy` follows the same XY types, coordinate order, and
+`mode` and `mutable` options as [MySQL spatial columns](#mysql-spatial-columns).
+
+For a SQL expression that returns standard WKB, select
+`ST_AsWKB(location)` or its synonym `ST_AsBinary(location)`. Pass those bytes
+to `WkbDecoderStrategy`. To get the SRID alongside WKB, select
+`ST_SRID(location)` as a separate column. See [MariaDB's ST_AsBinary documentation](https://mariadb.com/docs/server/reference/sql-statements/geometry-constructors/wkb/st_asbinary)
+and [OGC Simple Feature Access 1.2.1, § 8](https://docs.ogc.org/is/06-103r4/06-103r4.pdf).
 
 ## GeoJSON decoding
 
