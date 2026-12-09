@@ -13,17 +13,23 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Tests\Unit\Strategy;
 
+use LongitudeOne\Core\Enum\CoordinateDimensionEnum;
+use LongitudeOne\Core\Enum\GeometryTypeEnum;
 use LongitudeOne\Core\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Decoder;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
+use LongitudeOne\SpatialDecoder\Strategy\MariaDbDecoderStrategy;
 use LongitudeOne\SpatialDecoder\Strategy\MySQLDecoderStrategy;
+use LongitudeOne\SpatialTypes\Interfaces\CollectionInterface;
 use LongitudeOne\SpatialTypes\Interfaces\MutableSpatialInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** Verify the representation boundary of raw MySQL column values. */
+/** Verify the shared representation boundary of raw MySQL and MariaDB column values. */
 final class MySQLProfileTest extends TestCase
 {
+    private const string PARIS_POINT = '0101000000cdcccccccccc0240ae47e17a146e4840';
+
     /** @return iterable<string, array{string}> invalid column values */
     public static function invalidInputs(): iterable
     {
@@ -54,20 +60,68 @@ final class MySQLProfileTest extends TestCase
         }
     }
 
-    /** Verify configured output using the fixed Paris point from the Encoder corpus. */
-    public function testOutputConfiguration(): void
+    /** @return iterable<string, array{SpatialModelEnum, bool}> output configurations */
+    public static function outputOptions(): iterable
     {
-        foreach ([SpatialModelEnum::GEOMETRY, SpatialModelEnum::GEOGRAPHY] as $mode) {
-            foreach ([false, true] as $mutable) {
-                $decoder = new Decoder(new MySQLDecoderStrategy(['mode' => $mode, 'mutable' => $mutable]));
-                foreach ([0, 4326] as $srid) {
-                    $result = $decoder->decode(pack('V', $srid).pack('H*', '0101000000cdcccccccccc0240ae47e17a146e4840'));
-                    self::assertSame($srid, $result->getSrid());
-                    self::assertSame($mode, $result->getFamily());
-                    self::assertSame($mutable, $result instanceof MutableSpatialInterface);
-                    self::assertSame([2.35, 48.86], $result->toArray());
-                }
-            }
+        yield 'immutable Geometry' => [SpatialModelEnum::GEOMETRY, false];
+        yield 'mutable Geometry' => [SpatialModelEnum::GEOMETRY, true];
+        yield 'immutable Geography' => [SpatialModelEnum::GEOGRAPHY, false];
+        yield 'mutable Geography' => [SpatialModelEnum::GEOGRAPHY, true];
+    }
+
+    /**
+     * Check the representation and options throughout a nested collection.
+     *
+     * @param SpatialModelEnum $mode    expected spatial family
+     * @param bool             $mutable expected mutability
+     */
+    #[DataProvider('outputOptions')]
+    public function testNestedCollection(SpatialModelEnum $mode, bool $mutable): void
+    {
+        // GEOMETRYCOLLECTION (GEOMETRYCOLLECTION (POINT (2.35 48.86)))
+        $data = pack('H*', 'e6100000010700000001000000010700000001000000'.self::PARIS_POINT);
+        $options = ['mode' => $mode, 'mutable' => $mutable];
+        $mysql = new Decoder(new MySQLDecoderStrategy($options));
+        $collection = new Decoder(new MariaDbDecoderStrategy($options))->decode($data);
+        self::assertEquals($mysql->decode($data), $collection);
+        self::assertInstanceOf(CollectionInterface::class, $collection);
+        self::assertCount(1, $collection->getElements());
+        [$nested] = array_values($collection->getElements());
+        self::assertInstanceOf(CollectionInterface::class, $nested);
+        self::assertCount(1, $nested->getElements());
+        [$point] = array_values($nested->getElements());
+        self::assertSame(GeometryTypeEnum::POINT, $point->getType());
+        self::assertSame([[[2.35, 48.86]]], $collection->toArray());
+        foreach ([$collection, $nested, $point] as $spatial) {
+            self::assertSame(CoordinateDimensionEnum::XY, $spatial->getDimension());
+            self::assertSame(4326, $spatial->getSrid());
+            self::assertSame($mode, $spatial->getFamily());
+            self::assertSame($mutable, $spatial instanceof MutableSpatialInterface);
+        }
+    }
+
+    /**
+     * Verify configured output using the fixed Paris point from the Encoder corpus.
+     *
+     * @param SpatialModelEnum $mode    expected spatial family
+     * @param bool             $mutable expected mutability
+     */
+    #[DataProvider('outputOptions')]
+    public function testOutputConfiguration(SpatialModelEnum $mode, bool $mutable): void
+    {
+        $options = ['mode' => $mode, 'mutable' => $mutable];
+        $mysql = new Decoder(new MySQLDecoderStrategy($options));
+        $mariaDb = new Decoder(new MariaDbDecoderStrategy($options));
+        foreach ([0, 4326] as $srid) {
+            $data = pack('V', $srid).pack('H*', self::PARIS_POINT);
+            $result = $mariaDb->decode($data);
+            self::assertEquals($mysql->decode($data), $result);
+            self::assertSame(GeometryTypeEnum::POINT, $result->getType());
+            self::assertSame(CoordinateDimensionEnum::XY, $result->getDimension());
+            self::assertSame($srid, $result->getSrid());
+            self::assertSame($mode, $result->getFamily());
+            self::assertSame($mutable, $result instanceof MutableSpatialInterface);
+            self::assertSame([2.35, 48.86], $result->toArray());
         }
     }
 
@@ -75,12 +129,14 @@ final class MySQLProfileTest extends TestCase
     #[DataProvider('invalidInputs')]
     public function testRejectionAndReuse(string $data): void
     {
-        $decoder = new Decoder(new MySQLDecoderStrategy());
-        try {
-            $decoder->decode($data);
-            self::fail('Expected invalid MySQL input to be rejected.');
-        } catch (InvalidArgumentException) {
-            self::assertSame(0, $decoder->decode(pack('H*', '00000000010700000000000000'))->getSrid());
+        foreach ([new MySQLDecoderStrategy(), new MariaDbDecoderStrategy()] as $strategy) {
+            $decoder = new Decoder($strategy);
+            try {
+                $decoder->decode($data);
+                self::fail('Expected invalid column data to be rejected.');
+            } catch (InvalidArgumentException) {
+                self::assertSame(0, $decoder->decode(pack('H*', '00000000010700000000000000'))->getSrid());
+            }
         }
     }
 }
