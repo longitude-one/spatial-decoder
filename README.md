@@ -15,7 +15,7 @@ when your application requires geometric validity.
 ## Installation
 
 ```bash
-composer require longitude-one/spatial-decoder:^1.0.0-RC.0
+composer require longitude-one/spatial-decoder:^1.0.0-RC.1
 ```
 
 Requires PHP 8.4 or later and `longitude-one/spatial-core` `^1.4.0`.
