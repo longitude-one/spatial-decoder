@@ -52,6 +52,9 @@ See [EWKB decoding](docs/decoding.md#ewkb-decoding) for its limits.
 Use `GeoJsonDecoderStrategy` for JSON strings containing the seven RFC 7946 geometry types in XY or XYZ. See [GeoJSON decoding](docs/decoding.md#geojson-decoding).
 Use `MySQLDecoderStrategy` for supported MySQL internal binary values. See [MySQL spatial columns](docs/decoding.md#mysql-spatial-columns).
 
+Use `SqlServerGeometryDecoderStrategy` or `SqlServerGeographyDecoderStrategy` for raw SQL Server native spatial values.
+See [SQL Server native spatial columns](docs/decoding.md#sql-server-native-spatial-columns).
+
 ### MariaDB spatial columns
 
 Select the raw column with `SELECT location FROM places WHERE id = 1` and
@@ -70,7 +73,7 @@ Use `WkbDecoderStrategy` if the query selects `ST_AsWKB(location)` or
 
 ## Decoding and geometric validation
 
-By default, built-in strategies produce immutable Geometry objects, including collection members,
+By default, built-in strategies produce immutable objects, including collection members,
 independently of the shared factory's mutable/immutable mode.
 See [Strategy configuration](docs/strategy-configuration.md) to select Geography or mutable output.
 

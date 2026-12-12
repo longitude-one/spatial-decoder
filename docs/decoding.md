@@ -1,6 +1,6 @@
 # Decoding spatial data
 
-Turn WKT, EWKT or GeoJSON text, or WKB, EWKB, MySQL and MariaDB binary data,
+Turn WKT, EWKT or GeoJSON text, or WKB, EWKB, MySQL, MariaDB and SQL Server binary data,
 into spatial objects. The default output is immutable Geometry.
 The text formats describe points, lines, polygons and collections using readable coordinates.
 See [the README](../README.md) for installation.
@@ -523,6 +523,54 @@ For a SQL expression that returns standard WKB, select
 to `WkbDecoderStrategy`. To get the SRID alongside WKB, select
 `ST_SRID(location)` as a separate column. See [MariaDB's ST_AsBinary documentation](https://mariadb.com/docs/server/reference/sql-statements/geometry-constructors/wkb/st_asbinary)
 and [OGC Simple Feature Access 1.2.1, § 8](https://docs.ogc.org/is/06-103r4/06-103r4.pdf).
+
+## SQL Server native spatial columns
+
+Select the native serialization of a `geometry` or `geography` column, for example
+`SELECT location.Serialize() AS native_location FROM places WHERE id = 1`.
+Pass the returned binary string to the strategy for the declared SQL Server column type.
+
+```php
+use LongitudeOne\SpatialDecoder\Decoder;
+use LongitudeOne\SpatialDecoder\Strategy\SqlServerGeographyDecoderStrategy;
+
+$decoder = new Decoder(new SqlServerGeographyDecoderStrategy());
+$geography = $row['native_location'] === null ? null : $decoder->decode($row['native_location']);
+$srid = $geography?->getSrid();
+```
+
+Use `SqlServerGeometryDecoderStrategy` for `geometry` columns. Both strategies
+return immutable objects by default and accept `['mutable' => true]` for mutable
+objects throughout the graph. Handle SQL `NULL` before decoding. A SQL Server
+`EMPTY` value is a binary representation of a typed object with no coordinates
+or members.
+
+Supply raw bytes. If your query returns hexadecimal text, remove any `0x`
+prefix and use `hex2bin()` after validating the text. `STAsBinary()` returns WKB
+and uses the WKB strategy instead.
+
+The native version 1 profile supports Point, LineString, Polygon, MultiPoint,
+MultiLineString, MultiPolygon and GeometryCollection, including nested
+collections, polygon holes and EMPTY members. It reads XY, XYZ, XYM and XYZM
+with a single coordinate dimension throughout the value. Geography stores
+latitude before longitude. The public coordinates are X/longitude then
+Y/latitude, with no reprojection or normalization.
+
+The four-byte signed SRID is required and preserved for the entire graph, even
+when Geometry explicitly uses zero. Geography requires an SRID from 4120 through
+4999 as specified for the native format. The strategies assign no authority and
+consult no CRS registry. Geometry accepts signed 32-bit SRIDs. The payload
+determines the dimension and SRID, while the strategy determines the family.
+
+Malformed bytes, a cleared validity flag, non-finite coordinates and missing
+ordinates in a declared Z or M plane raise the decoder's
+`InvalidArgumentException`. The decoder checks structural validity and trusts
+SQL Server's validity flag for topological validity. The native version 2 profile
+is currently outside support, including curves, FullGlobe and simple-feature
+representations such as a Geography polygon flagged as larger than a hemisphere.
+
+Wire layout reference: [MS-SSCLRT revision 9.0](https://learn.microsoft.com/en-us/openspecs/sql_server_protocols/ms-ssclrt/77460aa9-8c2f-4449-a65e-1d649ebd77fa),
+sections 2.1.1–2.1.7.
 
 ## GeoJSON decoding
 

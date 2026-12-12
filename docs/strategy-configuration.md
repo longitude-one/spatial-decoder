@@ -8,7 +8,7 @@ Unknown or invalid options fail at construction with Symfony OptionsResolver exc
 
 ## Configure the built-in strategies
 
-The built-in strategies accept the following options at construction.
+Except for the SQL Server native strategies, the built-in strategies accept the following options at construction.
 
 | Option | Default | Accepted values |
 | --- | --- | --- |
@@ -39,6 +39,10 @@ Use the enum case and a boolean.
 
 `GeoJsonDecoderStrategy` also accepts the boolean option `assign_srid`.
 See [GeoJSON decoding](decoding.md#geojson-decoding) for its effect on spatial reference metadata.
+
+`SqlServerGeometryDecoderStrategy` and `SqlServerGeographyDecoderStrategy` accept
+`mutable` only. Select the strategy that matches the native column type. See
+[SQL Server native spatial columns](decoding.md#sql-server-native-spatial-columns).
 
 ## Custom decoding without inheritance
 

@@ -1,0 +1,26 @@
+<?php
+
+/*
+ * This file is part of the LongitudeOne Spatial project.
+ *
+ * Copyright (c) 2026 Alexandre Tranchant <alexandre.tranchant@gmail.com>
+ *
+ * See LICENSE for copyright and license information.
+ *
+ */
+
+declare(strict_types=1);
+
+namespace LongitudeOne\SpatialDecoder\Strategy;
+
+use LongitudeOne\Core\Enum\SpatialModelEnum;
+
+/** Decode raw SQL Server native Geometry values. */
+final class SqlServerGeometryDecoderStrategy extends AbstractSqlServerDecoderStrategy
+{
+    /** Identify the native column type independently of the stored SRID. */
+    protected function family(): SpatialModelEnum
+    {
+        return SpatialModelEnum::GEOMETRY;
+    }
+}
