@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory;
 
-use LongitudeOne\Core\Enum\CoordinateDimensionEnum;
+use LongitudeOne\SpatialCore\Enum\CoordinateDimensionEnum;
 use LongitudeOne\SpatialTypes\Interfaces\ImmutableMultiPointInterface;
 use LongitudeOne\SpatialTypes\Interfaces\ImmutablePointInterface;
 use LongitudeOne\SpatialTypes\Types\Dimension2\Geometry\MultiPointImmutable as MultiPoint2D;

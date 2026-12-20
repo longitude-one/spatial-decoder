@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Strategy\SqlServer;
 
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
 use LongitudeOne\SpatialTypes\Builder\SpatialBuilder;
 use LongitudeOne\SpatialTypes\Interfaces\PointInterface;

@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Strategy\Binary;
 
-use LongitudeOne\Core\Enum\CoordinateDimensionEnum;
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\CoordinateDimensionEnum;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
 
 /**
  * Representation-independent geometry dispatch metadata.

@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace LongitudeOne\SpatialDecoder\Strategy\Common;
 
 use Doctrine\Common\Lexer\AbstractLexer;
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
 use LongitudeOne\SpatialDecoder\Exception\NonInstantiableGeometryTypeException;
 use LongitudeOne\SpatialDecoder\Exception\NotYetImplementedException;
 use LongitudeOne\SpatialTypes\Implementation\SpatialTypeImplementationStatus;

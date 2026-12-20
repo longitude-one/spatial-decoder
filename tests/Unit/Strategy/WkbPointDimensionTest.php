@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Tests\Unit\Strategy;
 
-use LongitudeOne\Core\Enum\CoordinateDimensionEnum;
-use LongitudeOne\Core\Enum\SpatialModelEnum;
+use LongitudeOne\SpatialCore\Enum\CoordinateDimensionEnum;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Decoder;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
 use LongitudeOne\SpatialDecoder\Strategy\WkbDecoderStrategy;

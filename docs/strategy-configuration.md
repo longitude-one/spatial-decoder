@@ -16,7 +16,7 @@ Except for the SQL Server native strategies, the built-in strategies accept the 
 | `mutable` | `false` | `bool` |
 
 ```php
-use LongitudeOne\Core\Enum\SpatialModelEnum;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 use LongitudeOne\SpatialDecoder\Decoder;
 use LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy;
 
