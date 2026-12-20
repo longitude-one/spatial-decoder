@@ -1,6 +1,7 @@
 # Tests
 
-This directory contains the automated PHPUnit tests.
+The test suite uses PHPUnit `^13.4.7`. CI runs it on PHP 8.4, 8.5, and 8.6.
+PHP 8.6 is tested with Symfony `^8.0` without coverage.
 Run all commands from the repository root.
 
 ## Setup
