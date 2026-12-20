@@ -20,8 +20,8 @@ composer require longitude-one/spatial-decoder:^1.0.0-RC.2
 
 Requires PHP 8.4 or later. Composer installs the compatible dependencies automatically.
 
-The development branch requires Spatial Core `^2.0.0` and works with stable
-Spatial Types 1.0. When upgrading from RC.2 to this branch, change imports of
+The development branch requires Spatial Core `^2.0.0` and Spatial Types `^1.0.1`.
+When upgrading from RC.2 to this branch, change imports of
 Core enums, including `SpatialModelEnum` for the `mode` option, from
 `LongitudeOne\Core\Enum` to `LongitudeOne\SpatialCore\Enum`.
 Use the new namespace for enum types in your own signatures and comparisons
