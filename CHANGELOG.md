@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## 1.0.0-RC.3 (2026-12-20)
+
+### Breaking changes
+
+* Adopt Spatial Core 2. Core enums used by Decoder now live under `LongitudeOne\SpatialCore\Enum` ([#117](https://github.com/longitude-one/spatial-decoder/pull/117)).
+
+### Build and release tooling
+
+* Require Spatial Types 1.0.1 or later and test PHP 8.6 ([#118](https://github.com/longitude-one/spatial-decoder/pull/118)).
+* Verify coordinated release candidates before tagging ([#119](https://github.com/longitude-one/spatial-decoder/pull/119)).
+
 ## 1.0.0-RC.2 (2026-12-12)
 
 ### ✨ New Features — 1.0.0-RC.2
