@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Tests\Legacy\EwktParser;
 
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
 use LongitudeOne\SpatialDecoder\Decoder;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
 use LongitudeOne\SpatialDecoder\Exception\NonInstantiableGeometryTypeException;

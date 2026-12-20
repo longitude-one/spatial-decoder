@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Exception;
 
-use LongitudeOne\Core\Enum\GeometryTypeEnum;
+use LongitudeOne\SpatialCore\Enum\GeometryTypeEnum;
 
 /**
  * A recognized, valid spatial type cannot yet be instantiated by the decoder.

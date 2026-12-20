@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace LongitudeOne\SpatialDecoder\Strategy\Wkt;
 
 use Doctrine\Common\Lexer\Token;
-use LongitudeOne\Core\Diagnostic\DiagnosticValueFormatter;
+use LongitudeOne\SpatialCore\Diagnostic\DiagnosticValueFormatter;
 use LongitudeOne\SpatialDecoder\Exception\InvalidArgumentException;
 use LongitudeOne\SpatialDecoder\Strategy\Common\Lexer;
 

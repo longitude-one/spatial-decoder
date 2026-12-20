@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace LongitudeOne\SpatialDecoder\Strategy;
 
-use LongitudeOne\Core\Enum\SpatialModelEnum;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 
 /** Decode raw SQL Server native Geometry values. */
 final class SqlServerGeometryDecoderStrategy extends AbstractSqlServerDecoderStrategy

@@ -389,7 +389,7 @@ mutable or immutable, including EMPTY values. Immutable Geometry is the default.
 To select mutable Geography, reuse the binary value above:
 
 ```php
-use LongitudeOne\Core\Enum\SpatialModelEnum;
+use LongitudeOne\SpatialCore\Enum\SpatialModelEnum;
 
 $decoder = new Decoder(new EwkbDecoderStrategy([
     'mode' => SpatialModelEnum::GEOGRAPHY,
