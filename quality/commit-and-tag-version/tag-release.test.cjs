@@ -10,10 +10,16 @@ const commit = 'a'.repeat(40);
 const otherCommit = 'b'.repeat(40);
 const suiteRevision = 'c'.repeat(40);
 const version = '1.2.0-RC.3';
+const encoder = 'longitude-one/spatial-encoder';
+const encoderVersion = '1.2.0-RC.4';
 const subject = 'chore(release): v' + version + ' 🎉';
 
 for (const [scenario, blocked] of Object.entries({
   success: null,
+  'coordinated success': null,
+  'coordinated wrong installed reference': /evidence for the coordinated candidates/,
+  'coordinated wrong installed version': /evidence for the coordinated candidates/,
+  'coordinated missing selection': /evidence for the coordinated candidates/,
   'preparation failure': /Prepare the release commit/,
   'test failure': /Integration test failed/,
   interruption: /SIGTERM/,
@@ -28,6 +34,8 @@ for (const [scenario, blocked] of Object.entries({
     let candidate = commit;
     let validations = 0;
     const tagCommands = [];
+    const coordinated = scenario.startsWith('coordinated ');
+    const counterpartArgs = coordinated ? ['--with-candidate', repository, otherCommit, encoderVersion] : [];
 
     function run(file, args, cwd) {
       if (file === 'php') {
@@ -36,6 +44,7 @@ for (const [scenario, blocked] of Object.entries({
         assert.equal(source, repository);
         assert.equal(requestedCommit, commit);
         assert.equal(requestedVersion, version);
+        assert.deepEqual(args.slice(5), counterpartArgs);
         validations += 1;
         switch (scenario) {
           case 'test failure':
@@ -55,7 +64,18 @@ for (const [scenario, blocked] of Object.entries({
           suite_revision: suiteRevision,
           validation: { suite_revision: suiteRevision },
           candidate: { package: packageName, commit: scenario === 'different result' ? otherCommit : commit, version },
-          dependencies: { [packageName]: { reference: commit } },
+          candidates: coordinated ? {
+            [packageName]: { package: packageName, commit, version },
+            [encoder]: scenario === 'coordinated missing selection' ? undefined
+              : { package: encoder, commit: otherCommit, version: encoderVersion },
+          } : undefined,
+          dependencies: {
+            [packageName]: { reference: commit, version },
+            [encoder]: {
+              reference: scenario === 'coordinated wrong installed reference' ? commit : otherCommit,
+              version: scenario === 'coordinated wrong installed version' ? version : encoderVersion,
+            },
+          },
         }));
         return '';
       }
@@ -85,10 +105,10 @@ for (const [scenario, blocked] of Object.entries({
     }
 
     if (blocked) {
-      assert.throws(() => tagRelease(repository, run), blocked);
+      assert.throws(() => tagRelease(repository, run, counterpartArgs), blocked);
       assert.deepEqual(tagCommands, []);
     } else {
-      tagRelease(repository, run);
+      tagRelease(repository, run, counterpartArgs);
       assert.deepEqual(tagCommands, [['tag', '-a', version, '-m', subject, commit]]);
     }
     assert.equal(validations, scenario === 'preparation failure' ? 0 : 1);
