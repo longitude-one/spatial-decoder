@@ -11,7 +11,13 @@ function runCommand(file, args, cwd, stdio = 'pipe') {
   return execFileSync(file, args, { cwd, encoding: 'utf8', stdio });
 }
 
-function tagRelease(repository, run = runCommand) {
+function tagRelease(repository, run = runCommand, args = []) {
+  const [option, counterpartRepository, counterpartCommit, counterpartVersion] = args;
+  if (args.length && (args.length !== 4 || option !== '--with-candidate'
+    || !counterpartRepository || !/^[0-9a-f]{40}$/.test(counterpartCommit)
+    || !/^1\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(counterpartVersion))) {
+    throw new Error('Expected --with-candidate REPOSITORY COMMIT VERSION.');
+  }
   function git(...args) {
     return run('git', args, repository).trim();
   }
@@ -35,7 +41,11 @@ function tagRelease(repository, run = runCommand) {
   try {
     run('git', ['clone', '--quiet', '--depth=1', '--branch', 'main', integrationRepository, suite], repository, 'inherit');
     const suiteRevision = run('git', ['rev-parse', 'HEAD'], suite).trim();
-    run('php', ['campaigns/release.php', repository, commit, version, evidence], suite, 'inherit');
+    const campaignArgs = ['campaigns/release.php', repository, commit, version, evidence];
+    if (args.length) {
+      campaignArgs.push(option, resolve(counterpartRepository), counterpartCommit, counterpartVersion);
+    }
+    run('php', campaignArgs, suite, 'inherit');
     const report = JSON.parse(readFileSync(evidence, 'utf8'));
     if (report.campaign !== 'release' || report.status !== 'success'
       || report.stage !== 'complete' || report.suite_revision !== suiteRevision
@@ -43,6 +53,20 @@ function tagRelease(repository, run = runCommand) {
       || report.candidate?.package !== packageName || report.candidate?.commit !== commit
       || report.candidate?.version !== version || report.dependencies?.[packageName]?.reference !== commit) {
       throw new Error('Missing successful integration evidence for this candidate.');
+    }
+    if (args.length) {
+      const counterpart = 'longitude-one/spatial-encoder';
+      for (const [name, expectedCommit, expectedVersion] of [
+        [packageName, commit, version],
+        [counterpart, counterpartCommit, counterpartVersion],
+      ]) {
+        const selected = report.candidates?.[name];
+        const installed = report.dependencies?.[name];
+        if (selected?.package !== name || selected.commit !== expectedCommit || selected.version !== expectedVersion
+          || installed?.reference !== expectedCommit || installed.version !== expectedVersion) {
+          throw new Error('Missing successful integration evidence for the coordinated candidates.');
+        }
+      }
     }
     if (git('rev-parse', 'HEAD') !== commit || git('status', '--porcelain')) {
       throw new Error('The candidate changed during validation. Run validation again.');
@@ -60,7 +84,7 @@ module.exports = tagRelease;
 
 if (require.main === module) {
   try {
-    tagRelease(resolve(__dirname, '../..'));
+    tagRelease(resolve(__dirname, '../..'), runCommand, process.argv.slice(2));
   } catch (error) {
     console.error('Release blocked: ' + error.message);
     process.exitCode = 1;

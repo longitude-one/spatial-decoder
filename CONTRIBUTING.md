@@ -63,6 +63,18 @@ can stay local throughout validation. Each attempt writes its own JSON evidence
 under `build/release/`, recording the candidate, counterpart, resolved dependencies,
 suite revision, and environment.
 
+For a coordinated release that requires an unpublished Encoder, supply its
+local repository, full commit SHA, and intended version:
+
+```bash
+node quality/commit-and-tag-version/tag-release.cjs \
+  --with-candidate "$ENCODER_REPO" "$ENCODER_SHA" "$ENCODER_VERSION"
+```
+
+The integration project's `main` must support coordinated releases. The
+campaign installs both candidates in the same Composer environment. Check
+both version and SHA pairs in the report before publishing the Decoder tag.
+
 If preparation fails, resolve it before running the tagging command. If the
 gate fails, is interrupted, or reports missing evidence, do not publish. If the
 release commit already exists, resolve the issue and rerun only the tagging
