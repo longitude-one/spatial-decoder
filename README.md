@@ -12,6 +12,12 @@ Decode serialized spatial data into LongitudeOne spatial objects.
 Choose a strategy for the input format, then validate the resulting geometry explicitly
 when your application requires geometric validity.
 
+## Version support
+
+Use the stable 1.x series for new applications. It receives active support through 31 December 2027
+and security fixes through 31 December 2028.
+The next major, 2.x, is forecast for 2028.
+
 ## Installation
 
 ```bash
