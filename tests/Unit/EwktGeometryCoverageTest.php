@@ -3,7 +3,7 @@
 /*
  * This file is part of the LongitudeOne Spatial project.
  *
- * Copyright (c) 2026 Alexandre Tranchant <alexandre.tranchant@gmail.com>
+ * Copyright (c) 2026-2027 Alexandre Tranchant <alexandre.tranchant@gmail.com>
  *
  * See LICENSE for copyright and license information.
  *
@@ -30,10 +30,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\TriangleEwktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PolyhedralSurfaceEwktParser
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\TriangleEwktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PolyhedralSurfaceEwktParser::class)]
 class EwktGeometryCoverageTest extends TestCase
 {
     /** @return iterable<string, array{string, GeometryTypeEnum, CoordinateDimensionEnum}> */
@@ -137,7 +136,7 @@ class EwktGeometryCoverageTest extends TestCase
             $top = $origin;
             $top[1] = 4;
             $ring = [$origin, $right, $top, $origin];
-            $text = implode(',', array_map(static fn (array $point): string => implode(' ', $point), $ring));
+            $text = implode(',', \array_map(static fn (array $point): string => implode(' ', $point), $ring));
             $triangle = new EwktDecoderStrategy()->decode('SRID=4326;TRIANGLE'.$marker.' (('.$text.'))');
             self::assertSame(GeometryTypeEnum::TRIANGLE, $triangle->getType());
             self::assertSame([$ring], $triangle->toArray());

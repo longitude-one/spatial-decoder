@@ -3,7 +3,7 @@
 /*
  * This file is part of the LongitudeOne Spatial project.
  *
- * Copyright (c) 2026 Alexandre Tranchant <alexandre.tranchant@gmail.com>
+ * Copyright (c) 2026-2027 Alexandre Tranchant <alexandre.tranchant@gmail.com>
  *
  * See LICENSE for copyright and license information.
  *
@@ -52,7 +52,7 @@ class CollectionDimensionDialectTest extends TestCase
      */
     private static function coordinateBody(array $coordinates): string
     {
-        return '('.implode(',', array_map(static fn (array $point): string => implode(' ', $point), $coordinates)).')';
+        return '('.implode(',', \array_map(static fn (array $point): string => implode(' ', $point), $coordinates)).')';
     }
 
     /**

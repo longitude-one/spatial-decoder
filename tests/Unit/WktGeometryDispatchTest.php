@@ -3,7 +3,7 @@
 /*
  * This file is part of the LongitudeOne Spatial project.
  *
- * Copyright (c) 2026 Alexandre Tranchant <alexandre.tranchant@gmail.com>
+ * Copyright (c) 2026-2027 Alexandre Tranchant <alexandre.tranchant@gmail.com>
  *
  * See LICENSE for copyright and license information.
  *
@@ -22,15 +22,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\WktDecoderStrategy
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PointWktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(WktDecoderStrategy::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PointWktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor::class)]
 class WktGeometryDispatchTest extends TestCase
 {
     /**

@@ -3,7 +3,7 @@
 /*
  * This file is part of the LongitudeOne Spatial project.
  *
- * Copyright (c) 2026 Alexandre Tranchant <alexandre.tranchant@gmail.com>
+ * Copyright (c) 2026-2027 Alexandre Tranchant <alexandre.tranchant@gmail.com>
  *
  * See LICENSE for copyright and license information.
  *
@@ -46,7 +46,7 @@ final class WktMultiLineStringFactory
     public function createMultiLineString(CoordinateDimensionEnum $dimension, array $lineStrings): ImmutableMultiLineStringInterface
     {
         // Build every member with the multi-line string's coordinate dimension.
-        $members = array_map(
+        $members = \array_map(
             fn (array $coordinates): ImmutableLineStringInterface => $this->lineStringFactory->createLineString($dimension, $coordinates),
             $lineStrings
         );

@@ -3,7 +3,7 @@
 /*
  * This file is part of the LongitudeOne Spatial project.
  *
- * Copyright (c) 2026 Alexandre Tranchant <alexandre.tranchant@gmail.com>
+ * Copyright (c) 2026-2027 Alexandre Tranchant <alexandre.tranchant@gmail.com>
  *
  * See LICENSE for copyright and license information.
  *
@@ -45,7 +45,7 @@ final class WktMultiPolygonFactory
      */
     public function createMultiPolygon(CoordinateDimensionEnum $dimension, array $polygons): ImmutableMultiPolygonInterface
     {
-        $members = array_map(
+        $members = \array_map(
             fn (array $rings): ImmutablePolygonInterface => $this->polygonFactory->createPolygon($dimension, $rings),
             $polygons
         );
