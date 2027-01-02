@@ -116,7 +116,7 @@ final class WkbCurveStructureTest extends TestCase
                 $curve = new Decoder(new WkbDecoderStrategy(['mode' => $mode, 'mutable' => $mutable]))->decode($binary);
                 self::assertInstanceOf(CompoundCurveInterface::class, $curve);
                 self::assertSame([[], []], $curve->toArray());
-                self::assertSame([GeometryTypeEnum::LINESTRING, GeometryTypeEnum::CIRCULARSTRING], array_map(static fn ($component) => $component->getType(), $curve->getCurves()));
+                self::assertSame([GeometryTypeEnum::LINESTRING, GeometryTypeEnum::CIRCULARSTRING], \array_map(static fn ($component) => $component->getType(), $curve->getCurves()));
                 foreach ([$curve, ...$curve->getCurves()] as $node) {
                     self::assertSame($dimension, $node->getDimension());
                     self::assertSame($mode, $node->getFamily());

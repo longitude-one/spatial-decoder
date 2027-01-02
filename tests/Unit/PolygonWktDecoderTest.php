@@ -22,15 +22,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PolygonWktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktPolygonFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PolygonWktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktPolygonFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor::class)]
 class PolygonWktDecoderTest extends TestCase
 {
     /**
@@ -105,7 +104,7 @@ class PolygonWktDecoderTest extends TestCase
                 [[0, 0], [4, 0], [4, 4], [0, 0]],
                 [[1, 1], [2, 1], [2, 2], [1, 1]],
             ],
-            array_map(static fn (LineStringInterface $ring): array => $ring->toArray(), $rings)
+            \array_map(static fn (LineStringInterface $ring): array => $ring->toArray(), $rings)
         );
     }
 

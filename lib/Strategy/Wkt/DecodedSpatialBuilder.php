@@ -58,7 +58,7 @@ final readonly class DecodedSpatialBuilder
             return $this->buildCollection($builder, $spatial);
         }
         if ($spatial instanceof CompoundCurveInterface) {
-            return $builder->createCompoundCurve(array_map($this->build(...), $spatial->getCurves()));
+            return $builder->createCompoundCurve(\array_map($this->build(...), $spatial->getCurves()));
         }
 
         if ($spatial instanceof PointInterface) {
@@ -81,7 +81,7 @@ final readonly class DecodedSpatialBuilder
      */
     private function buildCollection(SpatialBuilder $builder, CollectionInterface $spatial): SpatialInterface
     {
-        $members = array_map($this->build(...), $spatial->getElements());
+        $members = \array_map($this->build(...), $spatial->getElements());
 
         return match ($spatial->getType()) {
             GeometryTypeEnum::GEOMETRYCOLLECTION => $builder->createCollection($members),

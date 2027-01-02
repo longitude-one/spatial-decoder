@@ -25,9 +25,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\EwktDecoderStrategy
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(EwktDecoderStrategy::class)]
 class EwktDecoderTest extends TestCase
 {
     /**

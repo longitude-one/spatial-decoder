@@ -23,17 +23,16 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\MultiPolygonWktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PolygonWktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktMultiPolygonFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktPolygonFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\MultiPolygonWktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\PolygonWktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktMultiPolygonFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktPolygonFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor::class)]
 class MultiPolygonWktDecoderTest extends TestCase
 {
     /**

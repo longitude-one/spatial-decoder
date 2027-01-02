@@ -49,7 +49,7 @@ final class WktCircularStringFactory
     {
         try {
             // Build dimension-specific points before assembling the circular string.
-            $points = array_map(
+            $points = \array_map(
                 fn (array $ordinates): ImmutablePointInterface => $this->pointFactory->createPoint($dimension, $ordinates),
                 $coordinates
             );

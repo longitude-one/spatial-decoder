@@ -25,15 +25,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\GeometryCollectionWktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktGeometryCollectionFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\GeometryCollectionWktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktGeometryCollectionFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor::class)]
 class GeometryCollectionWktDecoderTest extends TestCase
 {
     /**

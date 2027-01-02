@@ -23,9 +23,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Exception\NotYetImplementedException
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(NotYetImplementedException::class)]
 class NotYetImplementedExceptionTest extends TestCase
 {
     /** Test that the exception is also usable by non-string strategies. */

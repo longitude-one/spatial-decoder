@@ -37,7 +37,7 @@ final class EwkbDimensionTest extends TestCase
         ];
         foreach ($layouts as [$bigWord, $bigSrid, $littleWord, $littleSrid, $dimension, $values, $extra]) {
             $tuple = '3ff0000000000000c000000000000000'.$extra;
-            $littleTuple = implode('', array_map(static fn (string $double): string => implode('', array_reverse(str_split($double, 2))), str_split($tuple, 16)));
+            $littleTuple = implode('', \array_map(static fn (string $double): string => implode('', array_reverse(str_split($double, 2))), str_split($tuple, 16)));
             foreach ([['00', $bigWord, $bigSrid.'000010e6', $tuple, '7ff8000000000000'],
                 ['01', $littleWord, $littleSrid.'e6100000', $littleTuple, '000000000000f87f']] as [$marker, $word, $withSrid, $ordinates, $nan]) {
                 foreach ([$word => 0, $withSrid => 4326] as $header => $srid) {

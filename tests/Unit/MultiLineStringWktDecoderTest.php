@@ -21,18 +21,17 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\WktDecoderStrategy
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\MultiLineStringWktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktLineStringFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktMultiLineStringFactory
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktPointFactory
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(WktDecoderStrategy::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\MultiLineStringWktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktCoordinateReader::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParser::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktParserFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Parser\WktGeometryParserRegistry::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\WktTokenCursor::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktLineStringFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktMultiLineStringFactory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Wkt\Factory\WktPointFactory::class)]
 class MultiLineStringWktDecoderTest extends TestCase
 {
     /**

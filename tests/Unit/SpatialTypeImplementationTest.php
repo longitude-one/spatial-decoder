@@ -24,9 +24,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Common\Lexer
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(Lexer::class)]
 class SpatialTypeImplementationTest extends TestCase
 {
     /** @return iterable<string, array{string}> */

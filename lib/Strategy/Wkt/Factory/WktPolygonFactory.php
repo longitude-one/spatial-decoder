@@ -45,7 +45,7 @@ final class WktPolygonFactory
      */
     public function createPolygon(CoordinateDimensionEnum $dimension, array $rings): ImmutablePolygonInterface
     {
-        $lineStrings = array_map(
+        $lineStrings = \array_map(
             fn (array $coordinates): ImmutableLineStringInterface => $this->lineStringFactory->createLineString($dimension, $coordinates),
             $rings
         );

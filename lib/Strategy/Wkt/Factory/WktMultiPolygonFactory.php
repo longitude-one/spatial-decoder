@@ -45,7 +45,7 @@ final class WktMultiPolygonFactory
      */
     public function createMultiPolygon(CoordinateDimensionEnum $dimension, array $polygons): ImmutableMultiPolygonInterface
     {
-        $members = array_map(
+        $members = \array_map(
             fn (array $rings): ImmutablePolygonInterface => $this->polygonFactory->createPolygon($dimension, $rings),
             $polygons
         );

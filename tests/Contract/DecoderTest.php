@@ -20,9 +20,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Decoder
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(Decoder::class)]
 class DecoderTest extends TestCase
 {
     /**

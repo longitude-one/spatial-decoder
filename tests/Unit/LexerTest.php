@@ -18,9 +18,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Common\Lexer
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(Lexer::class)]
 class LexerTest extends TestCase
 {
     /** Test classification and preservation of extreme numeric lexemes. */
@@ -69,7 +68,7 @@ class LexerTest extends TestCase
             [Lexer::T_EQUALS, '=', 26],
             [Lexer::T_INTEGER, '4326', 27],
             [Lexer::T_SEMICOLON, ';', 31],
-        ], array_map(
+        ], \array_map(
             static fn (array $token): array => [$token['type'], $token['value'], $token['position']],
             $tokens
         ));

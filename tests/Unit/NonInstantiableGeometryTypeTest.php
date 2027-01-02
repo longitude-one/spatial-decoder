@@ -26,10 +26,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @covers \LongitudeOne\SpatialDecoder\Exception\NonInstantiableGeometryTypeException
- * @covers \LongitudeOne\SpatialDecoder\Strategy\Common\Lexer
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(NonInstantiableGeometryTypeException::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\LongitudeOne\SpatialDecoder\Strategy\Common\Lexer::class)]
 class NonInstantiableGeometryTypeTest extends TestCase
 {
     /** @return iterable<string, array{GeometryTypeEnum}> */

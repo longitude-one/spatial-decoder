@@ -52,7 +52,7 @@ class CollectionDimensionDialectTest extends TestCase
      */
     private static function coordinateBody(array $coordinates): string
     {
-        return '('.implode(',', array_map(static fn (array $point): string => implode(' ', $point), $coordinates)).')';
+        return '('.implode(',', \array_map(static fn (array $point): string => implode(' ', $point), $coordinates)).')';
     }
 
     /**

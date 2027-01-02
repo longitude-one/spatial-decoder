@@ -46,7 +46,7 @@ final class WktLineStringFactory
     public function createLineString(CoordinateDimensionEnum $dimension, array $coordinates): ImmutableLineStringInterface
     {
         // Build dimension-specific points before assembling the line string.
-        $points = array_map(
+        $points = \array_map(
             fn (array $ordinates): ImmutablePointInterface => $this->pointFactory->createPoint($dimension, $ordinates),
             $coordinates
         );
